@@ -69,12 +69,28 @@ The manifest uses `hostNetwork` and `privileged: true` so the agent can see
 host interfaces and attach eBPF programs. Review these permissions before
 deploying outside a local test cluster.
 
+## IP protocol number reference
+
+The `protocol` value in flow logs is the decimal IP protocol number:
+
+| Number | Protocol |
+| ---: | --- |
+| 1 | ICMP |
+| 6 | TCP |
+| 17 | UDP |
+| 58 | ICMPv6 |
+| 132 | SCTP |
+
+See the [IANA Protocol Numbers registry](https://www.iana.org/assignments/protocol-numbers/protocol-numbers.xhtml)
+for the complete list. IPv6 extension headers are not currently traversed, so
+the logged number may identify an extension header rather than the transport
+protocol.
+
 ## Notes and limitations
 
 - `-ifname` and `-inCluster=true` are mutually exclusive; specify exactly one.
 - In cluster mode, all veth interfaces visible in the host network namespace
   are considered, not just interfaces belonging to a particular CNI or pod.
-- IPv6 extension headers are not currently traversed.
 - The flow map is an LRU map with a maximum of 65,536 entries; under pressure,
   older flow entries may be evicted.
 - `go generate ./...` regenerates the BPF objects. The generated kernel type
